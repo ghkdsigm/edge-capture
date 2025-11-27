@@ -1,182 +1,179 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
-  <head>
-    <meta charset="utf-8" />
-    <title>Insta360 촬영 · 360 뷰어</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <style>
-      body {
-        margin: 0;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-          sans-serif;
-        background: #f3f4f6;
-        color: #111827;
-      }
-      .page {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 20px;
-      }
-      header {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        margin-bottom: 16px;
-      }
-      header h1 {
-        font-size: 20px;
-        margin: 0;
-      }
-      header .desc {
-        font-size: 13px;
-        color: #6b7280;
-      }
-      .row {
-        display: flex;
-        gap: 16px;
-        align-items: center;
-        margin-bottom: 12px;
-      }
-      label {
-        font-size: 13px;
-        color: #374151;
-      }
-      input[type='text'] {
-        padding: 6px 8px;
-        border-radius: 4px;
-        border: 1px solid #d1d5db;
-        font-size: 14px;
-        flex: 1;
-      }
-      .actions {
-        display: flex;
-        gap: 8px;
-        margin-bottom: 16px;
-      }
-      .btn {
-        padding: 8px 14px;
-        border-radius: 6px;
-        border: 1px solid #d1d5db;
-        background: #ffffff;
-        font-size: 14px;
-        cursor: pointer;
-      }
-      .btn-primary {
-        background: #2563eb;
-        color: #ffffff;
-        border-color: #1d4ed8;
-      }
-      .btn[disabled] {
-        opacity: 0.5;
-        cursor: default;
-      }
-      .layout {
-        display: grid;
-        grid-template-columns: 2fr 1fr;
-        gap: 16px;
-      }
-      #preview {
-        background: #111827;
-        border-radius: 8px;
-        min-height: 420px;
-        position: relative;
-        overflow: hidden;
-      }
-      #status {
-        font-size: 13px;
-        color: #374151;
-        margin-bottom: 8px;
-      }
-      #response {
-        font-size: 12px;
-        background: #f9fafb;
-        border-radius: 6px;
-        padding: 8px;
-        border: 1px solid #e5e7eb;
-        white-space: pre-wrap;
-        max-height: 200px;
-        overflow: auto;
-      }
-      #history {
-        list-style: none;
-        padding: 0;
-        margin: 8px 0 0 0;
-        font-size: 12px;
-        max-height: 180px;
-        overflow: auto;
-      }
-      #history li {
-        margin-bottom: 4px;
-        color: #4b5563;
-      }
-      #history li span.tag {
-        display: inline-block;
-        font-size: 11px;
-        padding: 1px 6px;
-        border-radius: 999px;
-        background: #e5e7eb;
-        margin-right: 4px;
-      }
-    </style>
-  </head>
+	<head>
+		<meta charset="utf-8" />
+		<title>Insta360 촬영 · 360 뷰어</title>
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1"
+		/>
+		<link
+			rel="stylesheet"
+			href="styles.css"
+		/>
+		<style>
+			/* index.html 다크 테마를 그대로 쓰되, 이 페이지용 레이아웃만 약간 보정 */
+			.app {
+				max-width: 1200px;
+			}
 
-  <body
-    data-backend="http://192.168.0.10:8081"
-  >
-    <div class="page">
-      <header>
-        <div>
-          <h1>Insta360 촬영 · 360 뷰어</h1>
-          <div class="desc">
-            인스타360 Wi-Fi + OSC로 촬영 후 원본 이미지를 받아와서 360 드래그 뷰를 표시합니다.
-          </div>
-        </div>
-        <div class="desc">
-          <a href="./index.html">외부 스핀 촬영 페이지</a>
-        </div>
-      </header>
+			/* 2열 레이아웃 (좌: 프리뷰, 우: 폼/응답/로그) */
+			.grid.grid-2 {
+				grid-template-columns: 2fr 1.4fr;
+			}
 
-      <div class="row">
-        <label for="car_code">차량 코드</label>
-        <input
-          id="car_code"
-          type="text"
-          placeholder="예: MPARK-ABC123"
-        />
-      </div>
+			/* 프리뷰 영역을 pane 전체를 채우도록 */
+			#preview {
+				width: 100%;
+				height: 100%;
+				min-height: 420px;
+				background: #000;
+				border-radius: 10px;
+				overflow: hidden;
+			}
 
-      <div class="actions">
-        <button
-          id="insta360-capture"
-          class="btn btn-primary"
-        >
-          Insta360 촬영하기
-        </button>
-      </div>
+			/* 상태 텍스트 */
+			#status {
+				margin-top: 10px;
+				font-size: 13px;
+				color: var(--muted);
+			}
 
-      <div id="status">대기 중</div>
+			/* 응답/로그 영역 */
+			#response {
+				max-height: 200px;
+			}
 
-      <div class="layout">
-        <div id="preview"></div>
-        <div>
-          <div style="font-size: 13px; font-weight: 500; margin-bottom: 4px">
-            응답
-          </div>
-          <pre id="response"></pre>
+			#history {
+				list-style: none;
+				padding: 0;
+				margin: 8px 0 0 0;
+				font-size: 12px;
+				max-height: 200px;
+				overflow: auto;
+			}
 
-          <div style="font-size: 13px; font-weight: 500; margin-top: 12px">
-            로그
-          </div>
-          <ul id="history"></ul>
-        </div>
-      </div>
-    </div>
+			#history li {
+				margin-bottom: 4px;
+				color: var(--muted);
+			}
 
-    <!-- three.js + OrbitControls -->
-    <script src="https://unpkg.com/three@0.161.0/build/three.min.js"></script>
-    <script src="https://unpkg.com/three@0.161.0/examples/js/controls/OrbitControls.js"></script>
+			#history li .tag {
+				display: inline-block;
+				font-size: 11px;
+				padding: 2px 8px;
+				border-radius: 999px;
+				background: var(--panel-2);
+				border: 1px solid var(--border);
+				margin-right: 4px;
+			}
+		</style>
+	</head>
 
-    <!-- 이 페이지 전용 스크립트 -->
-    <script src="./insta360.js"></script>
-  </body>
+	<body data-backend="http://192.168.0.10:8081">
+		<div class="app">
+			<header class="app-header">
+				<div class="brand">
+					<div>
+						<img
+							src="https://www.m-park.co.kr/logo_mpark.svg"
+							alt="로고"
+							style="width: 100px"
+						/>
+					</div>
+					<div style="display: flex; flex-direction: column">
+						<h1 class="title">Smart Auto 360° Inner Panorama Generator</h1>
+						<p class="subtitle">스마트 오토 파노라마(내부) 뷰 생성 시스템</p>
+					</div>
+				</div>
+				<div class="today">
+					<a
+						href="./index.html"
+						style="color: #fff; text-decoration: none; font-weight: 400; padding-right: 10px"
+						>외부 스핀 촬영 페이지</a
+					>
+				</div>
+			</header>
+
+			<main class="grid grid-2">
+				<!-- 좌: 360 프리뷰 -->
+				<section class="pane pane-left">
+					<h2 class="pane-title">차량 내부 360° PREVIEW</h2>
+					<div
+						class="preview-wrap"
+						style="flex: 1"
+					>
+						<div
+							class="preview"
+							id="preview"
+						></div>
+					</div>
+					<div class="status-card">
+						<div class="status-line">
+							<span class="status-key">상태</span>
+							<span
+								id="status"
+								class="status-val"
+								>대기 중</span
+							>
+						</div>
+					</div>
+				</section>
+
+				<!-- 우: 촬영 폼 + 응답/로그 -->
+				<section class="pane pane-right">
+					<h2 class="pane-title">촬영 제어 · 응답</h2>
+
+					<div class="form-group">
+						<label
+							for="car_code"
+							class="form-label"
+							>차량 코드</label
+						>
+						<input
+							id="car_code"
+							type="text"
+							class="form-input"
+							placeholder="예: MPARK-ABC123"
+						/>
+					</div>
+
+					<div class="actions">
+						<button
+							id="insta360-capture"
+							class="btn btn-primary"
+						>
+							차량 내부 파노라마 촬영시작
+						</button>
+					</div>
+
+					<div
+						class="status-card"
+						style="margin-top: 16px"
+					>
+						<div class="status-line">
+							<span class="status-key">응답</span>
+							<code
+								id="response"
+								class="codebox"
+							></code>
+						</div>
+					</div>
+
+					<h3 style="margin-top: 16px; font-size: 13px">로그</h3>
+					<ul
+						id="history"
+						class="history"
+					></ul>
+				</section>
+			</main>
+		</div>
+
+		<!-- three.js + OrbitControls -->
+		<script src="https://unpkg.com/three@0.161.0/build/three.min.js"></script>
+		<script src="https://unpkg.com/three@0.161.0/examples/js/controls/OrbitControls.js"></script>
+
+		<!-- 이 페이지 전용 스크립트 -->
+		<script src="./insta360.js"></script>
+	</body>
 </html>

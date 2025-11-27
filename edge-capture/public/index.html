@@ -25,18 +25,26 @@
 					</div>
 					<div style="display: flex; flex-direction: column">
 						<h1 class="title">Smart Auto 360° Panorama Generator</h1>
-						<p class="subtitle">스마트 오토 파노라마 뷰 생성 시스템</p>
+						<p class="subtitle">스마트 오토 파노라마(외부) 뷰 생성 시스템</p>
 					</div>
 				</div>
 				<div class="today">
-					<span id="today-date"></span>
+					<a
+						href="./insta360.html"
+						style="color: #fff; text-decoration: none; font-weight: 400; padding-right: 10px"
+						>내부 스핀 촬영 페이지</a
+					>
+					<span
+						id="today-date"
+						style="font-weight: 400"
+					></span>
 				</div>
 			</header>
 
 			<main class="grid">
 				<!-- 좌: 라이브/미리보기 -->
 				<section class="pane pane-left">
-					<h2 class="pane-title">LIVE / PREVIEW</h2>
+					<h2 class="pane-title">차량 외부 360° PREVIEW</h2>
 					<div class="preview-wrap">
 						<!-- 필요 시 <video> 또는 <img>로 교체 가능 -->
 						<div
@@ -142,7 +150,7 @@
 							id="start"
 							class="btn btn-primary"
 						>
-							촬영 시작
+							차량 외부 파노라마 촬영시작
 						</button>
 						<button
 							id="upload"
